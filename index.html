@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>سیستم مدیریت خدمات نگارفن</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        box-sizing: border-box;
+        font-family: "Tahoma", "Arial", sans-serif;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      .gradient-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      .card-shadow {
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      }
+      .group-card {
+        transition: all 0.3s ease;
+        border-left: 4px solid #e5e7eb;
+      }
+      .group-card:hover {
+        border-left-color: #4f46e5;
+        transform: translateX(-2px);
+      }
+      .service-item {
+        transition: all 0.2s ease;
+      }
+      .service-item:hover {
+        background-color: #f9fafb;
+      }
+      .tab-button {
+        transition: all 0.3s ease;
+      }
+      .tab-button.active {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        color: white;
+      }
+      .price-input {
+        transition: all 0.2s ease;
+      }
+      .price-input:focus {
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 min-h-full">
+    <header class="gradient-bg text-white py-6">
+      <div class="container mx-auto px-4">
+        <h1 class="text-3xl font-bold text-center">
+            سیستم مدیریت خدمات و قیمت‌گذاری نگارفن ⚙️
+        </h1>
+        <p class="text-center mt-2 text-blue-100">
+          مدیریت هوشمند خدمات، گروه‌بندی و قیمت‌گذاری
+        </p>
+      </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 max-w-7xl">
+      <!-- تب‌های اصلی -->
+      <div
+        class="flex flex-wrap justify-center mb-8 bg-white rounded-lg p-2 card-shadow"
+      >
+        <button
+          class="tab-button active px-6 py-3 rounded-lg font-medium mx-1 mb-2"
+          onclick="switchTab('services')"
+        >
+          📋 مدیریت خدمات
+        </button>
+        <button
+          class="tab-button px-6 py-3 rounded-lg font-medium mx-1 mb-2"
+          onclick="switchTab('pricing')"
+        >
+          💰 قیمت‌گذاری
+        </button>
+        <button
+          class="tab-button px-6 py-3 rounded-lg font-medium mx-1 mb-2"
+          onclick="switchTab('calculator')"
+        >
+          🧮 محاسبه‌گر قیمت
+        </button>
+        <button
+          class="tab-button px-6 py-3 rounded-lg font-medium mx-1 mb-2"
+          onclick="switchTab('reports')"
+        >
+          📊 لیست تمامی خدمات
+        </button>
+      </div>
+
+      <!-- تب مدیریت خدمات -->
+      <div id="services-tab" class="tab-content">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <!-- افزودن گروه جدید -->
+          <section class="bg-white rounded-lg p-6 card-shadow">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">
+              ➕ افزودن گروه خدمات
+            </h3>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >نام گروه:</label
+                >
+                <input
+                  type="text"
+                  id="group-name"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="مثال: خدمات چاپ"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >توضیحات:</label
+                >
+                <textarea
+                  id="group-description"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  rows="3"
+                  placeholder="توضیح مختصر درباره این گروه"
+                ></textarea>
+              </div>
+              <button
+                onclick="addGroup()"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-colors"
+              >
+                ✅ افزودن گروه
+              </button>
+            </div>
+          </section>
+
+          <!-- افزودن خدمت جدید -->
+          <section class="bg-white rounded-lg p-6 card-shadow">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">
+              🔧 افزودن خدمت جدید
+            </h3>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >انتخاب گروه:</label
+                >
+                <select
+                  id="service-group"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">انتخاب کنید...</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >نام خدمت:</label
+                >
+                <input
+                  type="text"
+                  id="service-name"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="مثال: چاپ رنگی A4"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >قیمت پایه (تومان):</label
+                >
+                <input
+                  type="number"
+                  id="service-price"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="0"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >واحد:</label
+                >
+                <select
+                  id="service-unit"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="برگ">برگ</option>
+                  <option value="متر مربع">متر مربع</option>
+                  <option value="بسته">بسته</option>
+                  <option value="عدد">عدد</option>
+                  <option value="کیلوگرم">کیلوگرم</option>
+                </select>
+              </div>
+              <button
+                onclick="addService()"
+                class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-medium transition-colors"
+              >
+                ✅ افزودن خدمت
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- نمایش خدمات موجود -->
+        <section class="mt-8 bg-white rounded-lg p-6 card-shadow">
+          <h3 class="text-xl font-bold text-gray-800 mb-6">📋 خدمات موجود</h3>
+          <div id="services-list" class="space-y-4">
+            <!-- خدمات اینجا نمایش داده می‌شوند -->
+          </div>
+        </section>
+      </div>
+
+      <!-- تب قیمت‌گذاری -->
+      <div id="pricing-tab" class="tab-content hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <!-- اعمال ضریب به گروه -->
+          <section class="bg-white rounded-lg p-6 card-shadow">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">
+              📈 اعمال ضریب به گروه
+            </h3>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >انتخاب گروه:</label
+                >
+                <select
+                  id="group-for-multiplier"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">انتخاب کنید...</option>
+                  <option value="all">همه گروه‌ها</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >ضریب (درصد):</label
+                >
+                <input
+                  type="number"
+                  id="group-multiplier"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="مثال: 10 برای افزایش 10%"
+                  step="0.1"
+                />
+              </div>
+              <div class="flex space-x-2 space-x-reverse">
+                <button
+                  onclick="applyGroupMultiplier('increase')"
+                  class="flex-1 bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-medium transition-colors"
+                >
+                  ⬆️ افزایش قیمت
+                </button>
+                <button
+                  onclick="applyGroupMultiplier('decrease')"
+                  class="flex-1 bg-red-600 hover:bg-red-700 text-white py-3 rounded-lg font-medium transition-colors"
+                >
+                  ⬇️ کاهش قیمت
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- به‌روزرسانی قیمت تکی -->
+          <section class="bg-white rounded-lg p-6 card-shadow">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">
+              🔄 به‌روزرسانی قیمت تکی
+            </h3>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >انتخاب خدمت:</label
+                >
+                <select
+                  id="service-for-update"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">انتخاب کنید...</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >قیمت جدید (تومان):</label
+                >
+                <input
+                  type="number"
+                  id="new-price"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="0"
+                />
+              </div>
+              <button
+                onclick="updateSinglePrice()"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-colors"
+              >
+                ✅ به‌روزرسانی قیمت
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- تاریخچه تغییرات قیمت -->
+        <section class="mt-8 bg-white rounded-lg p-6 card-shadow">
+          <h3 class="text-xl font-bold text-gray-800 mb-6">
+            📜 تاریخچه تغییرات قیمت
+          </h3>
+          <div id="price-history" class="space-y-3">
+            <!-- تاریخچه اینجا نمایش داده می‌شود -->
+          </div>
+        </section>
+      </div>
+
+      <!-- تب محاسبه‌گر قیمت -->
+      <div id="calculator-tab" class="tab-content hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <!-- انتخاب خدمت برای محاسبه -->
+          <section class="bg-white rounded-lg p-6 card-shadow">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">
+              🧮 محاسبه قیمت خدمت
+            </h3>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >انتخاب گروه:</label
+                >
+                <select
+                  id="calc-group"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  onchange="loadGroupServices()"
+                >
+                  <option value="">انتخاب کنید...</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >انتخاب خدمت:</label
+                >
+                <select
+                  id="calc-service"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  onchange="calculatePrice()"
+                >
+                  <option value="">ابتدا گروه را انتخاب کنید</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >مقدار:</label
+                >
+                <input
+                  type="number"
+                  id="calc-quantity"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="1"
+                  value="1"
+                  oninput="calculatePrice()"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2"
+                  >تخفیف (درصد):</label
+                >
+                <input
+                  type="number"
+                  id="calc-discount"
+                  class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="0"
+                  value="0"
+                  oninput="calculatePrice()"
+                />
+              </div>
+            </div>
+          </section>
+
+          <!-- نمایش نتیجه محاسبه -->
+          <section class="bg-white rounded-lg p-6 card-shadow">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">
+              💰 نتیجه محاسبه
+            </h3>
+            <div class="space-y-4">
+              <div class="bg-gray-50 p-4 rounded-lg">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-gray-600">خدمت انتخابی:</span>
+                  <span id="calc-service-name" class="font-medium">-</span>
+                </div>
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-gray-600">قیمت واحد:</span>
+                  <span id="calc-unit-price" class="font-medium">0 تومان</span>
+                </div>
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-gray-600">مقدار:</span>
+                  <span id="calc-total-quantity" class="font-medium">0</span>
+                </div>
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-gray-600">جمع کل:</span>
+                  <span id="calc-subtotal" class="font-medium">0 تومان</span>
+                </div>
+                <div class="flex justify-between items-center mb-4">
+                  <span class="text-gray-600">تخفیف:</span>
+                  <span
+                    id="calc-discount-amount"
+                    class="font-medium text-red-600"
+                    >0 تومان</span
+                  >
+                </div>
+                <div class="border-t pt-4">
+                  <div class="flex justify-between items-center">
+                    <span class="text-lg font-bold text-gray-800"
+                      >قیمت نهایی:</span
+                    >
+                    <span
+                      id="calc-final-price"
+                      class="text-2xl font-bold text-green-600"
+                      >0 تومان</span
+                    >
+                  </div>
+                </div>
+              </div>
+              <button
+                onclick="addToQuote()"
+                class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-medium transition-colors"
+              >
+                📋 افزودن به پیش‌فاکتور
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- پیش‌فاکتور -->
+        <section class="mt-8 bg-white rounded-lg p-6 card-shadow">
+          <h3 class="text-xl font-bold text-gray-800 mb-6">📋 پیش‌فاکتور</h3>
+          <div id="quote-items" class="space-y-3 mb-4">
+            <!-- آیتم‌های پیش‌فاکتور اینجا نمایش داده می‌شوند -->
+          </div>
+          <div class="border-t pt-4">
+            <div class="flex justify-between items-center text-xl font-bold">
+              <span>جمع کل پیش‌فاکتور:</span>
+              <span id="quote-total" class="text-green-600">0 تومان</span>
+            </div>
+          </div>
+          <div class="mt-4 flex space-x-2 space-x-reverse">
+            <button
+              onclick="clearQuote()"
+              class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-3 rounded-lg font-medium transition-colors"
+            >
+              🗑️ پاک کردن
+            </button>
+            <button
+              onclick="printQuote()"
+              class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-colors"
+            >
+              🖨️ چاپ پیش‌فاکتور
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- تب گزارشات -->
+      <div id="reports-tab" class="tab-content hidden">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div class="bg-white rounded-lg p-6 card-shadow text-center">
+            <div class="text-3xl font-bold text-blue-600" id="total-groups">
+              0
+            </div>
+            <div class="text-gray-600 mt-2">تعداد گروه‌ها</div>
+          </div>
+          <div class="bg-white rounded-lg p-6 card-shadow text-center">
+            <div class="text-3xl font-bold text-green-600" id="total-services">
+              0
+            </div>
+            <div class="text-gray-600 mt-2">تعداد خدمات</div>
+          </div>
+          <div class="bg-white rounded-lg p-6 card-shadow text-center">
+            <div class="text-3xl font-bold text-purple-600" id="avg-price">
+              0
+            </div>
+            <div class="text-gray-600 mt-2">میانگین قیمت</div>
+          </div>
+        </div>
+
+        <!-- جدول خدمات -->
+        <section class="bg-white rounded-lg p-6 card-shadow">
+          <h3 class="text-xl font-bold text-gray-800 mb-6">
+            📊 جدول کامل خدمات
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse">
+              <thead>
+                <tr class="bg-gray-50">
+                  <th class="border p-3 text-right">گروه</th>
+                  <th class="border p-3 text-right">نام خدمت</th>
+                  <th class="border p-3 text-right">قیمت</th>
+                  <th class="border p-3 text-right">واحد</th>
+                  <th class="border p-3 text-right">عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="services-table">
+                <!-- جدول خدمات اینجا پر می‌شود -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      // داده‌های سیستم
+      let serviceGroups = {};
+      let priceHistory = [];
+      let quoteItems = [];
+
+      // تابع تغییر تب
+      function switchTab(tabName) {
+        // حذف کلاس active از همه تب‌ها
+        document.querySelectorAll(".tab-button").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+
+        // مخفی کردن همه محتویات تب‌ها
+        document.querySelectorAll(".tab-content").forEach((content) => {
+          content.classList.add("hidden");
+        });
+
+        // فعال کردن تب انتخابی
+        event.target.classList.add("active");
+        document.getElementById(tabName + "-tab").classList.remove("hidden");
+
+        // به‌روزرسانی داده‌ها
+        updateDropdowns();
+        if (tabName === "reports") {
+          updateReports();
+        }
+      }
+
+      // افزودن گروه جدید
+      function addGroup() {
+        const name = document.getElementById("group-name").value.trim();
+        const description = document
+          .getElementById("group-description")
+          .value.trim();
+
+        if (!name) {
+          showNotification("❌ لطفاً نام گروه را وارد کنید", "error");
+          return;
+        }
+
+        if (serviceGroups[name]) {
+          showNotification("❌ این گروه قبلاً وجود دارد", "error");
+          return;
+        }
+
+        serviceGroups[name] = {
+          description: description,
+          services: {},
+        };
+
+        // پاک کردن فرم
+        document.getElementById("group-name").value = "";
+        document.getElementById("group-description").value = "";
+
+        updateDropdowns();
+        displayServices();
+        showNotification("✅ گروه با موفقیت اضافه شد", "success");
+      }
+
+      // افزودن خدمت جدید
+      function addService() {
+        const groupName = document.getElementById("service-group").value;
+        const serviceName = document
+          .getElementById("service-name")
+          .value.trim();
+        const price = parseFloat(
+          document.getElementById("service-price").value
+        );
+        const unit = document.getElementById("service-unit").value;
+
+        if (!groupName || !serviceName || isNaN(price) || price < 0) {
+          showNotification("❌ لطفاً تمام فیلدها را به درستی پر کنید", "error");
+          return;
+        }
+
+        if (serviceGroups[groupName].services[serviceName]) {
+          showNotification("❌ این خدمت قبلاً در این گروه وجود دارد", "error");
+          return;
+        }
+
+        serviceGroups[groupName].services[serviceName] = {
+          price: price,
+          unit: unit,
+          createdAt: new Date().toLocaleDateString("fa-IR"),
+        };
+
+        // پاک کردن فرم
+        document.getElementById("service-name").value = "";
+        document.getElementById("service-price").value = "";
+
+        updateDropdowns();
+        displayServices();
+        showNotification("✅ خدمت با موفقیت اضافه شد", "success");
+      }
+
+      // به‌روزرسانی dropdown ها
+      function updateDropdowns() {
+        const groupSelects = [
+          "service-group",
+          "group-for-multiplier",
+          "calc-group",
+        ];
+        const serviceSelects = ["service-for-update"];
+
+        groupSelects.forEach((selectId) => {
+          const select = document.getElementById(selectId);
+          const currentValue = select.value;
+          select.innerHTML = '<option value="">انتخاب کنید...</option>';
+
+          if (selectId === "group-for-multiplier") {
+            select.innerHTML += '<option value="all">همه گروه‌ها</option>';
+          }
+
+          Object.keys(serviceGroups).forEach((groupName) => {
+            const option = document.createElement("option");
+            option.value = groupName;
+            option.textContent = groupName;
+            select.appendChild(option);
+          });
+
+          select.value = currentValue;
+        });
+
+        // به‌روزرسانی لیست خدمات برای به‌روزرسانی قیمت
+        const serviceSelect = document.getElementById("service-for-update");
+        serviceSelect.innerHTML = '<option value="">انتخاب کنید...</option>';
+
+        Object.keys(serviceGroups).forEach((groupName) => {
+          Object.keys(serviceGroups[groupName].services).forEach(
+            (serviceName) => {
+              const option = document.createElement("option");
+              option.value = `${groupName}|${serviceName}`;
+              option.textContent = `${groupName} - ${serviceName}`;
+              serviceSelect.appendChild(option);
+            }
+          );
+        });
+      }
+
+      // نمایش خدمات
+      function displayServices() {
+        const container = document.getElementById("services-list");
+        container.innerHTML = "";
+
+        Object.keys(serviceGroups).forEach((groupName) => {
+          const groupDiv = document.createElement("div");
+          groupDiv.className = "group-card bg-gray-50 rounded-lg p-4";
+
+          const groupHeader = document.createElement("div");
+          groupHeader.className = "flex justify-between items-center mb-3";
+          groupHeader.innerHTML = `
+                    <h4 class="text-lg font-bold text-gray-800">📁 ${groupName}</h4>
+                    <button onclick="deleteGroup('${groupName}')" class="text-red-600 hover:text-red-800 text-sm">
+                        🗑️ حذف گروه
+                    </button>
+                `;
+
+          const servicesDiv = document.createElement("div");
+          servicesDiv.className = "space-y-2";
+
+          Object.keys(serviceGroups[groupName].services).forEach(
+            (serviceName) => {
+              const service = serviceGroups[groupName].services[serviceName];
+              const serviceDiv = document.createElement("div");
+              serviceDiv.className =
+                "service-item bg-white p-3 rounded border flex justify-between items-center";
+              serviceDiv.innerHTML = `
+                        <div>
+                            <span class="font-medium">${serviceName}</span>
+                            <span class="text-sm text-gray-600 mr-2">(${
+                              service.unit
+                            })</span>
+                        </div>
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span class="font-bold text-green-600">${service.price.toLocaleString()} تومان</span>
+                            <button onclick="deleteService('${groupName}', '${serviceName}')" class="text-red-600 hover:text-red-800 text-sm">
+                                🗑️
+                            </button>
+                        </div>
+                    `;
+              servicesDiv.appendChild(serviceDiv);
+            }
+          );
+
+          if (Object.keys(serviceGroups[groupName].services).length === 0) {
+            servicesDiv.innerHTML =
+              '<p class="text-gray-500 text-center py-4">هیچ خدمتی در این گروه وجود ندارد</p>';
+          }
+
+          groupDiv.appendChild(groupHeader);
+          groupDiv.appendChild(servicesDiv);
+          container.appendChild(groupDiv);
+        });
+
+        if (Object.keys(serviceGroups).length === 0) {
+          container.innerHTML =
+            '<p class="text-gray-500 text-center py-8">هیچ گروهی تعریف نشده است</p>';
+        }
+      }
+
+      // حذف گروه
+      function deleteGroup(groupName) {
+        // استفاده از custom modal به جای confirm
+        showConfirmModal(
+          `آیا مطمئن هستید که می‌خواهید گروه "${groupName}" و تمام خدمات آن را حذف کنید؟`,
+          () => {
+            delete serviceGroups[groupName];
+            updateDropdowns();
+            displayServices();
+            updateReports();
+            showNotification("✅ گروه با موفقیت حذف شد", "success");
+          }
+        );
+      }
+
+      // حذف خدمت
+      function deleteService(groupName, serviceName) {
+        // استفاده از custom modal به جای confirm
+        showConfirmModal(
+          `آیا مطمئن هستید که می‌خواهید خدمت "${serviceName}" را حذف کنید؟`,
+          () => {
+            delete serviceGroups[groupName].services[serviceName];
+            updateDropdowns();
+            displayServices();
+            updateReports();
+            showNotification("✅ خدمت با موفقیت حذف شد", "success");
+          }
+        );
+      }
+
+      // اعمال ضریب به گروه
+      function applyGroupMultiplier(action) {
+        const groupName = document.getElementById("group-for-multiplier").value;
+        const multiplier = parseFloat(
+          document.getElementById("group-multiplier").value
+        );
+
+        if (!groupName || isNaN(multiplier) || multiplier <= 0) {
+          showNotification("❌ لطفاً گروه و ضریب معتبر انتخاب کنید", "error");
+          return;
+        }
+
+        const factor =
+          action === "increase" ? 1 + multiplier / 100 : 1 - multiplier / 100;
+        let updatedCount = 0;
+
+        if (groupName === "all") {
+          Object.keys(serviceGroups).forEach((gName) => {
+            Object.keys(serviceGroups[gName].services).forEach((sName) => {
+              const oldPrice = serviceGroups[gName].services[sName].price;
+              const newPrice = Math.round(oldPrice * factor);
+              serviceGroups[gName].services[sName].price = newPrice;
+
+              // ثبت در تاریخچه
+              priceHistory.unshift({
+                date: new Date().toLocaleDateString("fa-IR"),
+                service: `${gName} - ${sName}`,
+                oldPrice: oldPrice,
+                newPrice: newPrice,
+                change:
+                  action === "increase" ? `+${multiplier}%` : `-${multiplier}%`,
+              });
+              updatedCount++;
+            });
+          });
+        } else {
+          Object.keys(serviceGroups[groupName].services).forEach((sName) => {
+            const oldPrice = serviceGroups[groupName].services[sName].price;
+            const newPrice = Math.round(oldPrice * factor);
+            serviceGroups[groupName].services[sName].price = newPrice;
+
+            // ثبت در تاریخچه
+            priceHistory.unshift({
+              date: new Date().toLocaleDateString("fa-IR"),
+              service: `${groupName} - ${sName}`,
+              oldPrice: oldPrice,
+              newPrice: newPrice,
+              change:
+                action === "increase" ? `+${multiplier}%` : `-${multiplier}%`,
+            });
+            updatedCount++;
+          });
+        }
+
+        displayServices();
+        displayPriceHistory();
+        showNotification(
+          `✅ قیمت ${updatedCount} خدمت به‌روزرسانی شد`,
+          "success"
+        );
+      }
+
+      // به‌روزرسانی قیمت تکی
+      function updateSinglePrice() {
+        const serviceKey = document.getElementById("service-for-update").value;
+        const newPrice = parseFloat(document.getElementById("new-price").value);
+
+        if (!serviceKey || isNaN(newPrice) || newPrice < 0) {
+          showNotification("❌ لطفاً خدمت و قیمت معتبر انتخاب کنید", "error");
+          return;
+        }
+
+        const [groupName, serviceName] = serviceKey.split("|");
+        const oldPrice = serviceGroups[groupName].services[serviceName].price;
+        serviceGroups[groupName].services[serviceName].price = newPrice;
+
+        // ثبت در تاریخچه
+        priceHistory.unshift({
+          date: new Date().toLocaleDateString("fa-IR"),
+          service: `${groupName} - ${serviceName}`,
+          oldPrice: oldPrice,
+          newPrice: newPrice,
+          change: "به‌روزرسانی دستی",
+        });
+
+        document.getElementById("new-price").value = "";
+        displayServices();
+        displayPriceHistory();
+        showNotification("✅ قیمت با موفقیت به‌روزرسانی شد", "success");
+      }
+
+      // نمایش تاریخچه قیمت‌ها
+      function displayPriceHistory() {
+        const container = document.getElementById("price-history");
+        container.innerHTML = "";
+
+        if (priceHistory.length === 0) {
+          container.innerHTML =
+            '<p class="text-gray-500 text-center py-4">هیچ تغییری ثبت نشده است</p>';
+          return;
+        }
+
+        priceHistory.slice(0, 10).forEach((record) => {
+          const div = document.createElement("div");
+          div.className = "bg-gray-50 p-3 rounded border";
+          div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="font-medium">${record.service}</span>
+                        <span class="text-sm text-gray-600">${
+                          record.date
+                        }</span>
+                    </div>
+                    <div class="text-sm text-gray-600 mt-1">
+                        ${record.oldPrice.toLocaleString()} ← ${record.newPrice.toLocaleString()} تومان
+                        <span class="text-blue-600 mr-2">(${
+                          record.change
+                        })</span>
+                    </div>
+                `;
+          container.appendChild(div);
+        });
+      }
+
+      // بارگذاری خدمات گروه برای محاسبه‌گر
+      function loadGroupServices() {
+        const groupName = document.getElementById("calc-group").value;
+        const serviceSelect = document.getElementById("calc-service");
+
+        serviceSelect.innerHTML = '<option value="">انتخاب کنید...</option>';
+
+        if (groupName && serviceGroups[groupName]) {
+          Object.keys(serviceGroups[groupName].services).forEach(
+            (serviceName) => {
+              const option = document.createElement("option");
+              option.value = `${groupName}|${serviceName}`;
+              option.textContent = serviceName;
+              serviceSelect.appendChild(option);
+            }
+          );
+        }
+
+        calculatePrice();
+      }
+
+      // محاسبه قیمت
+      function calculatePrice() {
+        const serviceKey = document.getElementById("calc-service").value;
+        const quantity =
+          parseFloat(document.getElementById("calc-quantity").value) || 0;
+        const discount =
+          parseFloat(document.getElementById("calc-discount").value) || 0;
+
+        if (!serviceKey) {
+          // پاک کردن نمایش
+          document.getElementById("calc-service-name").textContent = "-";
+          document.getElementById("calc-unit-price").textContent = "0 تومان";
+          document.getElementById("calc-total-quantity").textContent = "0";
+          document.getElementById("calc-subtotal").textContent = "0 تومان";
+          document.getElementById("calc-discount-amount").textContent =
+            "0 تومان";
+          document.getElementById("calc-final-price").textContent = "0 تومان";
+          return;
+        }
+
+        const [groupName, serviceName] = serviceKey.split("|");
+        const service = serviceGroups[groupName].services[serviceName];
+
+        const unitPrice = service.price;
+        const subtotal = unitPrice * quantity;
+        const discountAmount = (subtotal * discount) / 100;
+        const finalPrice = subtotal - discountAmount;
+
+        document.getElementById("calc-service-name").textContent = serviceName;
+        document.getElementById("calc-unit-price").textContent =
+          unitPrice.toLocaleString() + " تومان";
+        document.getElementById("calc-total-quantity").textContent =
+          quantity + " " + service.unit;
+        document.getElementById("calc-subtotal").textContent =
+          subtotal.toLocaleString() + " تومان";
+        document.getElementById("calc-discount-amount").textContent =
+          discountAmount.toLocaleString() + " تومان";
+        document.getElementById("calc-final-price").textContent =
+          Math.round(finalPrice).toLocaleString() + " تومان";
+      }
+
+      // افزودن به پیش‌فاکتور
+      function addToQuote() {
+        const serviceKey = document.getElementById("calc-service").value;
+        const quantity =
+          parseFloat(document.getElementById("calc-quantity").value) || 0;
+        const discount =
+          parseFloat(document.getElementById("calc-discount").value) || 0;
+
+        if (!serviceKey || quantity <= 0) {
+          showNotification("❌ لطفاً خدمت و مقدار معتبر انتخاب کنید", "error");
+          return;
+        }
+
+        const [groupName, serviceName] = serviceKey.split("|");
+        const service = serviceGroups[groupName].services[serviceName];
+
+        const unitPrice = service.price;
+        const subtotal = unitPrice * quantity;
+        const discountAmount = (subtotal * discount) / 100;
+        const finalPrice = subtotal - discountAmount;
+
+        quoteItems.push({
+          id: Date.now(),
+          groupName: groupName,
+          serviceName: serviceName,
+          unitPrice: unitPrice,
+          quantity: quantity,
+          unit: service.unit,
+          discount: discount,
+          finalPrice: Math.round(finalPrice),
+        });
+
+        displayQuote();
+        showNotification("✅ خدمت به پیش‌فاکتور اضافه شد", "success");
+      }
+
+      // نمایش پیش‌فاکتور
+      function displayQuote() {
+        const container = document.getElementById("quote-items");
+        container.innerHTML = "";
+
+        let total = 0;
+
+        quoteItems.forEach((item) => {
+          total += item.finalPrice;
+
+          const div = document.createElement("div");
+          div.className =
+            "bg-gray-50 p-3 rounded border flex justify-between items-center";
+          div.innerHTML = `
+                    <div>
+                        <div class="font-medium">${item.serviceName}</div>
+                        <div class="text-sm text-gray-600">
+                            ${item.quantity} ${
+            item.unit
+          } × ${item.unitPrice.toLocaleString()} تومان
+                            ${
+                              item.discount > 0
+                                ? ` (تخفیف ${item.discount}%)`
+                                : ""
+                            }
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <span class="font-bold">${item.finalPrice.toLocaleString()} تومان</span>
+                        <button onclick="removeFromQuote(${
+                          item.id
+                        })" class="text-red-600 hover:text-red-800 text-sm">
+                            🗑️
+                        </button>
+                    </div>
+                `;
+          container.appendChild(div);
+        });
+
+        if (quoteItems.length === 0) {
+          container.innerHTML =
+            '<p class="text-gray-500 text-center py-4">هیچ آیتمی در پیش‌فاکتور وجود ندارد</p>';
+        }
+
+        document.getElementById("quote-total").textContent =
+          total.toLocaleString() + " تومان";
+      }
+
+      // حذف از پیش‌فاکتور
+      function removeFromQuote(itemId) {
+        quoteItems = quoteItems.filter((item) => item.id !== itemId);
+        displayQuote();
+        showNotification("✅ آیتم از پیش‌فاکتور حذف شد", "success");
+      }
+
+      // پاک کردن پیش‌فاکتور
+      function clearQuote() {
+        if (quoteItems.length === 0) return;
+
+        showConfirmModal(
+          "آیا مطمئن هستید که می‌خواهید پیش‌فاکتور را پاک کنید؟",
+          () => {
+            quoteItems = [];
+            displayQuote();
+            showNotification("✅ پیش‌فاکتور پاک شد", "success");
+          }
+        );
+      }
+
+      // چاپ پیش‌فاکتور
+      function printQuote() {
+        if (quoteItems.length === 0) {
+          showNotification("❌ پیش‌فاکتور خالی است", "error");
+          return;
+        }
+
+        let printContent = `
+                <div style="font-family: Tahoma; direction: rtl; text-align: right;">
+                    <h2 style="text-align: center; margin-bottom: 30px;">پیش‌فاکتور خدمات</h2>
+                    <p>تاریخ: ${new Date().toLocaleDateString("fa-IR")}</p>
+                    <hr style="margin: 20px 0;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background-color: #f5f5f5;">
+                                <th style="border: 1px solid #ddd; padding: 8px;">ردیف</th>
+                                <th style="border: 1px solid #ddd; padding: 8px;">خدمت</th>
+                                <th style="border: 1px solid #ddd; padding: 8px;">مقدار</th>
+                                <th style="border: 1px solid #ddd; padding: 8px;">قیمت واحد</th>
+                                <th style="border: 1px solid #ddd; padding: 8px;">تخفیف</th>
+                                <th style="border: 1px solid #ddd; padding: 8px;">قیمت نهایی</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+        quoteItems.forEach((item, index) => {
+          printContent += `
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${
+                          index + 1
+                        }</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">${
+                          item.serviceName
+                        }</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${
+                          item.quantity
+                        } ${item.unit}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${item.unitPrice.toLocaleString()} تومان</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${
+                          item.discount
+                        }%</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${item.finalPrice.toLocaleString()} تومان</td>
+                    </tr>
+                `;
+        });
+
+        const total = quoteItems.reduce(
+          (sum, item) => sum + item.finalPrice,
+          0
+        );
+
+        printContent += `
+                        </tbody>
+                    </table>
+                    <hr style="margin: 20px 0;">
+                    <h3 style="text-align: left;">جمع کل: ${total.toLocaleString()} تومان</h3>
+                </div>
+            `;
+
+        const printWindow = window.open("", "_blank");
+        printWindow.document.write(printContent);
+        printWindow.document.close();
+        printWindow.print();
+      }
+
+      // به‌روزرسانی گزارشات
+      function updateReports() {
+        const totalGroups = Object.keys(serviceGroups).length;
+        let totalServices = 0;
+        let totalPrice = 0;
+
+        Object.keys(serviceGroups).forEach((groupName) => {
+          const services = Object.keys(serviceGroups[groupName].services);
+          totalServices += services.length;
+
+          services.forEach((serviceName) => {
+            totalPrice += serviceGroups[groupName].services[serviceName].price;
+          });
+        });
+
+        const avgPrice =
+          totalServices > 0 ? Math.round(totalPrice / totalServices) : 0;
+
+        document.getElementById("total-groups").textContent = totalGroups;
+        document.getElementById("total-services").textContent = totalServices;
+        document.getElementById("avg-price").textContent =
+          avgPrice.toLocaleString() + " تومان";
+
+        // به‌روزرسانی جدول خدمات
+        const tableBody = document.getElementById("services-table");
+        tableBody.innerHTML = "";
+
+        Object.keys(serviceGroups).forEach((groupName) => {
+          Object.keys(serviceGroups[groupName].services).forEach(
+            (serviceName) => {
+              const service = serviceGroups[groupName].services[serviceName];
+              const row = document.createElement("tr");
+              row.innerHTML = `
+                        <td class="border p-3">${groupName}</td>
+                        <td class="border p-3">${serviceName}</td>
+                        <td class="border p-3">${service.price.toLocaleString()} تومان</td>
+                        <td class="border p-3">${service.unit}</td>
+                        <td class="border p-3">
+                            <button onclick="deleteService('${groupName}', '${serviceName}')" class="text-red-600 hover:text-red-800 text-sm">
+                                🗑️ حذف
+                            </button>
+                        </td>
+                    `;
+              tableBody.appendChild(row);
+            }
+          );
+        });
+
+        if (totalServices === 0) {
+          tableBody.innerHTML =
+            '<tr><td colspan="5" class="border p-3 text-center text-gray-500">هیچ خدمتی تعریف نشده است</td></tr>';
+        }
+      }
+
+      // نمایش modal تایید
+      function showConfirmModal(message, onConfirm) {
+        const modal = document.createElement("div");
+        modal.className =
+          "fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50";
+        modal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 max-w-md mx-4">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">تایید حذف</h3>
+                    <p class="text-gray-600 mb-6">${message}</p>
+                    <div class="flex space-x-3 space-x-reverse">
+                        <button onclick="closeConfirmModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 rounded-lg">
+                            انصراف
+                        </button>
+                        <button onclick="confirmDelete()" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-lg">
+                            حذف
+                        </button>
+                    </div>
+                </div>
+            `;
+
+        document.body.appendChild(modal);
+
+        // ذخیره callback برای استفاده در confirmDelete
+        window.currentConfirmCallback = onConfirm;
+      }
+
+      function closeConfirmModal() {
+        const modal = document.querySelector(".fixed.inset-0.bg-black");
+        if (modal) {
+          modal.remove();
+        }
+        window.currentConfirmCallback = null;
+      }
+
+      function confirmDelete() {
+        if (window.currentConfirmCallback) {
+          window.currentConfirmCallback();
+        }
+        closeConfirmModal();
+      }
+
+      // نمایش اعلان
+      function showNotification(message, type) {
+        const notification = document.createElement("div");
+        notification.className = `fixed top-4 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-lg text-white font-medium z-50 transition-all duration-300 ${
+          type === "success"
+            ? "bg-green-500"
+            : type === "error"
+            ? "bg-red-500"
+            : "bg-blue-500"
+        }`;
+        notification.textContent = message;
+
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+          notification.style.opacity = "0";
+          setTimeout(() => notification.remove(), 300);
+        }, 3000);
+      }
+
+      // راه‌اندازی اولیه
+      document.addEventListener("DOMContentLoaded", function () {
+        // افزودن داده‌های نمونه
+        serviceGroups = {
+          "خدمات چاپ": {
+            description: "انواع خدمات چاپ و کپی",
+            services: {
+              "چاپ رنگی A4": {
+                price: 8000,
+                unit: "برگ",
+                createdAt: "1403/01/01",
+              },
+              "چاپ سیاه و سفید A4": {
+                price: 3000,
+                unit: "برگ",
+                createdAt: "1403/01/01",
+              },
+              "چاپ رنگی A3": {
+                price: 15000,
+                unit: "برگ",
+                createdAt: "1403/01/01",
+              },
+            },
+          },
+          "خدمات صحافی": {
+            description: "انواع خدمات صحافی و جلدسازی",
+            services: {
+              "لمینت A4": { price: 5000, unit: "برگ", createdAt: "1403/01/01" },
+              پانچ: { price: 2000, unit: "برگ", createdAt: "1403/01/01" },
+              "صحافی مارپیچ": {
+                price: 25000,
+                unit: "عدد",
+                createdAt: "1403/01/01",
+              },
+            },
+          },
+        };
+
+        updateDropdowns();
+        displayServices();
+        displayPriceHistory();
+      });
+    </script>
+    <script>
+      (function () {
+        function c() {
+          var b = a.contentDocument || a.contentWindow.document;
+          if (b) {
+            var d = b.createElement("script");
+            d.innerHTML =
+              "window.__CF$cv$params={r:'9906110257b48239',t:'MTc2MDc2OTg1OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+            b.getElementsByTagName("head")[0].appendChild(d);
+          }
+        }
+        if (document.body) {
+          var a = document.createElement("iframe");
+          a.height = 1;
+          a.width = 1;
+          a.style.position = "absolute";
+          a.style.top = 0;
+          a.style.left = 0;
+          a.style.border = "none";
+          a.style.visibility = "hidden";
+          document.body.appendChild(a);
+          if ("loading" !== document.readyState) c();
+          else if (window.addEventListener)
+            document.addEventListener("DOMContentLoaded", c);
+          else {
+            var e = document.onreadystatechange || function () {};
+            document.onreadystatechange = function (b) {
+              e(b);
+              "loading" !== document.readyState &&
+                ((document.onreadystatechange = e), c());
+            };
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
